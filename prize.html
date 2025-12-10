@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html>
+<head>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+<style>
+  /* Premier Rental-Purchase Brand Colors */
+  :root {
+    --premier-blue: #315470;   
+    --premier-yellow: #F3D54E; 
+    --premier-grey: #D6D2C4;   
+    --bg-color: #f4f4f4;
+  }
+
+  body {
+    font-family: 'Open Sans', sans-serif;
+    text-align: center;
+    background-color: var(--bg-color);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    margin: 0;
+    overflow: hidden;
+  }
+
+  .container {
+    background-color: white;
+    width: 90%;
+    max-width: 800px;
+    padding: 50px;
+    border-radius: 15px;
+    box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+    border-top: 10px solid var(--premier-blue);
+  }
+
+  #logo-img {
+    max-width: 300px;
+    max-height: 150px;
+    margin-bottom: 25px;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  
+  /* Fallback if logo fails */
+  .logo-placeholder {
+    font-family: 'Open Sans', sans-serif;
+    font-weight: 800;
+    font-size: 32px;
+    color: var(--premier-blue);
+    margin-bottom: 20px;
+    display: none;
+  }
+
+  h1 { 
+    color: var(--premier-blue); 
+    font-weight: 700;
+    font-size: 2.2rem;
+    margin-bottom: 10px;
+    margin-top: 0;
+    text-transform: uppercase; /* Makes name look impactful */
+  }
+
+  p {
+    color: #555;
+    font-size: 1.1rem;
+    margin-top: 0;
+  }
+
+  #result-box {
+    background: #fff;
+    border: 3px solid var(--premier-grey);
+    margin: 30px auto;
+    padding: 30px;
+    border-radius: 8px;
+    min-height: 150px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #result {
+    font-size: 100px;
+    color: var(--premier-blue);
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  /* Special Style for Winners */
+  .winner-text {
+    font-size: 50px !important; 
+    color: #d39e00 !important;   
+    text-transform: uppercase;
+    animation: pop 0.5s ease;
+    line-height: 1.2 !important;
+  }
+
+  @keyframes pop {
+    0% { transform: scale(0.8); }
+    100% { transform: scale(1.0); }
+  }
+
+  button {
+    background-color: var(--premier-blue);
+    color: white;
+    font-family: 'Open Sans', sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    padding: 20px 50px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    box-shadow: 0 5px 15px rgba(49, 84, 112, 0.3);
+    transition: all 0.2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(49, 84, 112, 0.4);
+  }
+
+  button:disabled {
+    background-color: #ccc;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+
+  #fullscreenBtn {
+    margin-top: 30px;
+    background: none;
+    color: #999;
+    font-size: 14px;
+    padding: 10px;
+    border: none;
+    cursor: pointer;
+  }
+
+</style>
+</head>
+<body>
+
+<div class="container">
+  <img id="logo-img" src="logo.png" alt="Premier Rental-Purchase" onerror="this.style.display='none'; document.querySelector('.logo-placeholder').style.display='block';">
+  <div class="logo-placeholder">PREMIER<br><span style="font-size: 20px; font-weight: 400;">RENTAL-PURCHASE</span></div>
+
+  <h1 id="mainTitle">Match Your Number</h1>
+  <p>Click below to generate your number. Match a secret number to WIN!</p>
+  
+  <div id="result-box">
+    <div id="result">---</div>
+  </div>
+  
+  <button id="spinBtn" onclick="startSpin()">GET MY NUMBER</button>
+</div>
+
+<button id="fullscreenBtn" onclick="openFullscreen()">⛶ Fullscreen (Staff Only)</button>
+
+<script>
+  // ==========================================
+  //      SETTINGS
+  // ==========================================
+  const minNumber = 2000;
+  const maxNumber = 3078;
+
+  const prize1_Number = 2150;  
+  const prize2_Number = 2500;  
+  const prize3_Number = 3050; 
+
+  const prize1_Name = "WINNER!<br>Game System";
+  const prize2_Name = "WINNER!<br>Gaming PC";
+  const prize3_Name = "WINNER!<br>Living Room Set";
+  
+  // YOUR JOTFORM LINK
+  const jotformURL = "https://form.jotform.com/250840687005153";
+  // ==========================================
+
+  // --- NAME PERSONALIZATION LOGIC ---
+  window.onload = function() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const name = urlParams.get('name');
+      
+      // If we found a name in the link, change the Title!
+      if (name) {
+          // Clean up the name (First name only is usually best)
+          const firstName = name.split(' ')[0]; 
+          document.getElementById("mainTitle").innerText = "GOOD LUCK, " + firstName + "!";
+      }
+  };
+
+  function startSpin() {
+    const resultDisplay = document.getElementById("result");
+    const resultBox = document.getElementById("result-box");
+    const btn = document.getElementById("spinBtn");
+    
+    document.getElementById("fullscreenBtn").style.display = "none";
+    
+    btn.disabled = true;
+    btn.innerText = "Scanning...";
+    
+    resultDisplay.classList.remove("winner-text");
+    resultDisplay.style.color = "var(--premier-blue)";
+    resultBox.style.borderColor = "var(--premier-grey)";
+    resultBox.style.backgroundColor = "#fff";
+
+    let counter = 0;
+    const duration = 1500; 
+    
+    const interval = setInterval(() => {
+      const tempNum = Math.floor(Math.random() * (maxNumber - minNumber + 1)) + minNumber;
+      resultDisplay.innerHTML = tempNum;
+      counter += 50;
+      
+      if (counter >= duration) {
+        clearInterval(interval);
+        finalizeNumber();
+      }
+    }, 50);
+  }
+
+  function finalizeNumber() {
+    const resultDisplay = document.getElementById("result");
+    const resultBox = document.getElementById("result-box");
+    const btn = document.getElementById("spinBtn");
+
+    const finalNum = Math.floor(Math.random() * (maxNumber - minNumber + 1)) + minNumber;
+    
+    if (finalNum === prize1_Number) { triggerWin(prize1_Name); } 
+    else if (finalNum === prize2_Number) { triggerWin(prize2_Name); } 
+    else if (finalNum === prize3_Number) { triggerWin(prize3_Name); } 
+    else { resultDisplay.innerHTML = finalNum; }
+    
+    setTimeout(() => {
+      btn.innerText = "Next Customer";
+      btn.disabled = false;
+      btn.onclick = function() { window.location.href = jotformURL; };
+    }, 5000); 
+  }
+
+  function triggerWin(prizeName) {
+      const resultDisplay = document.getElementById("result");
+      const resultBox = document.getElementById("result-box");
+      
+      resultDisplay.innerHTML = prizeName;
+      resultDisplay.classList.add("winner-text");
+      resultBox.style.borderColor = "#F3D54E"; 
+      resultBox.style.backgroundColor = "#fffbea"; 
+  }
+
+  function openFullscreen() {
+    var elem = document.documentElement;
+    if (elem.requestFullscreen) { elem.requestFullscreen(); }
+    else if (elem.webkitRequestFullscreen) { elem.webkitRequestFullscreen(); }
+    else if (elem.msRequestFullscreen) { elem.msRequestFullscreen(); }
+    document.getElementById("fullscreenBtn").style.display = "none";
+  }
+</script>
+
+</body>
+</html>
